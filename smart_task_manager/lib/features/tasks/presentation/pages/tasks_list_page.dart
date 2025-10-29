@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/tasks_provider.dart';
 import 'create_task_page.dart';
 import 'task_details_page.dart';
+import 'edit_task_page.dart';
 
 class TasksListPage extends ConsumerStatefulWidget {
   const TasksListPage({super.key});
@@ -301,6 +302,7 @@ class _TasksListPageState extends ConsumerState<TasksListPage> {
                                 ? Icons.restart_alt
                                 : Icons.check_circle_outline,
                             color: task.completed ? Colors.orange : Colors.green,
+                            size: 20,
                           ),
                           onPressed: () async {
                             await ref
@@ -310,11 +312,37 @@ class _TasksListPageState extends ConsumerState<TasksListPage> {
                           tooltip:
                               task.completed ? 'Mark as Pending' : 'Mark as Complete',
                         ),
+                        // Edit button
+                        IconButton(
+                          icon: const Icon(
+                            Icons.edit,
+                            color: Colors.blue,
+                            size: 20,
+                          ),
+                          onPressed: () async {
+                            final result = await Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => EditTaskPage(
+                                  taskId: task.id!,
+                                  initialTitle: task.title,
+                                  initialDescription: task.description,
+                                ),
+                              ),
+                            );
+                            // Reload tasks if update was successful
+                            if (result == true) {
+                              ref.read(tasksProvider.notifier).loadTasks();
+                            }
+                          },
+                          tooltip: 'Edit Task',
+                        ),
                         // Delete button
                         IconButton(
                           icon: const Icon(
                             Icons.delete_outline,
                             color: Colors.red,
+                            size: 20,
                           ),
                           onPressed: () async {
                             final confirmed = await showDialog<bool>(

@@ -56,4 +56,14 @@ class DioClient {
       throw NetworkException.fromDioError(e);
     }
   }
+
+  // PUT request (for updating)
+  Future<Response> put(String path, {required Map<String, dynamic> data}) async {
+    try {
+      final response = await _dio.put(path, data: data);
+      return response;
+    } on DioException catch (e) {
+      throw NetworkException.fromDioError(e);
+    }
+  }
 }

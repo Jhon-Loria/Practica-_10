@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../domain/entities/task.dart';
 import '../providers/tasks_provider.dart';
 import '../../../../core/network/network_exceptions.dart';
+import 'edit_task_page.dart';
 
 class TaskDetailsPage extends ConsumerStatefulWidget {
   final int taskId;
@@ -289,6 +290,41 @@ class _TaskDetailsPageState extends ConsumerState<TaskDetailsPage> {
                                 ),
                               ),
                               const SizedBox(height: 12),
+                              // Edit Button
+                              SizedBox(
+                                width: double.infinity,
+                                child: ElevatedButton.icon(
+                                  onPressed: () async {
+                                    final result = await Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (context) => EditTaskPage(
+                                          taskId: widget.taskId,
+                                          initialTitle: _task!.title,
+                                          initialDescription: _task!.description,
+                                        ),
+                                      ),
+                                    );
+                                    // Reload task details if update was successful
+                                    if (result == true) {
+                                      _loadTaskDetails();
+                                    }
+                                  },
+                                  icon: const Icon(Icons.edit),
+                                  label: const Text('Edit Task'),
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: Theme.of(context).colorScheme.primary,
+                                    foregroundColor: Colors.white,
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 12,
+                                    ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 12),
                               // Delete Button
                               SizedBox(
                                 width: double.infinity,
@@ -353,11 +389,8 @@ class _TaskDetailsPageState extends ConsumerState<TaskDetailsPage> {
                               ),
                             ],
                           ),
-                              ],
-                            ),
-                          ),
-                        );
-                      },
+                        ],
+                      ),
                     )
                   : const Center(child: Text('No task data available')),
     );

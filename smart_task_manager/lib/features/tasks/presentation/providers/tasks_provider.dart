@@ -186,6 +186,57 @@ class TasksNotifier extends StateNotifier<AsyncValue<List<Task>>> {
       print('✅ API task removed from view (not deleted from API)');
     }
   }
+
+  // Update task
+  Future<void> updateTask(int taskId, String title, String description) async {
+    print('✏️ Updating task ID: $taskId');
+    
+    try {
+      // Check if it's a local task
+      final localTaskIndex = _localCreatedTasks.indexWhere((t) => t.id == taskId);
+      if (localTaskIndex != -1) {
+        // Update local task
+        final task = _localCreatedTasks[localTaskIndex];
+        final updatedTask = task.copyWith(
+          title: title,
+          description: description,
+        );
+        _localCreatedTasks[localTaskIndex] = updatedTask;
+        
+        // Save to persistent storage
+        await _saveLocalTasks();
+        
+        // Update state
+        await loadTasks();
+        print('✅ Local task updated');
+      } else {
+        // For API tasks, update via API
+        final task = await _repository.getTaskDetails(taskId);
+        final updatedTask = await _repository.updateTask(
+          taskId,
+          task.copyWith(
+            title: title,
+            description: description,
+          ),
+        );
+        
+        // Update state
+        state.whenData((currentTasks) {
+          final updatedTasks = currentTasks.map((t) {
+            if (t.id == taskId) {
+              return updatedTask;
+            }
+            return t;
+          }).toList();
+          state = AsyncValue.data(updatedTasks);
+        });
+        print('✅ API task updated');
+      }
+    } catch (e) {
+      print('❌ Error updating task: $e');
+      rethrow;
+    }
+  }
 }
 
 final tasksProvider = StateNotifierProvider<TasksNotifier, AsyncValue<List<Task>>>((ref) {
