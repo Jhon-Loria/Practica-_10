@@ -29,4 +29,13 @@ class TasksRemoteDataSource {
         .map((json) => TaskModel.fromJson(json as Map<String, dynamic>))
         .toList();
   }
+
+  // PUT: Update an existing task
+  Future<TaskModel> updateTask(int taskId, TaskModel task) async {
+    final response = await _dioClient.put(
+      '/posts/$taskId',
+      data: task.toJson(),
+    );
+    return TaskModel.fromJson(response.data);
+  }
 }
